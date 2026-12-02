@@ -280,10 +280,12 @@ function iform_licences_user_form_submit($form, FormStateInterface $form_state) 
     }
     if ($change) {
       $s = submission_builder::build_submission($values, ['model' => 'users_website']);
-      if (!empty($formValues['field_iform_apply_more_permissive_to_existing_records'])) {
+      if (!empty($formValues['field_iform_apply_more_permissive_to_existing_records']) &&
+          $licenceChangeIsMorePermissive['records']) {
         $s['metaFields']['apply_licence_to_existing_records'] = TRUE;
       }
-      if (!empty($formValues['field_iform_apply_more_permissive_to_existing_media'])) {
+      if (!empty($formValues['field_iform_apply_more_permissive_to_existing_media']) &&
+          $licenceChangeIsMorePermissive['media']) {
         $s['metaFields']['apply_licence_to_existing_media'] = TRUE;
       }
       $r = data_entry_helper::forward_post_to('users_website', $s, $auth['write_tokens']);
