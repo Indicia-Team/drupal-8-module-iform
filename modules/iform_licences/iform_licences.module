@@ -330,14 +330,16 @@ function iform_licences_get_form_user_account(FormStateInterface $form_state): U
  */
 function iform_licences_user_login(UserInterface $account) {
   try {
-    if (!empty($account->get('field_indicia_user_id')->value)) {
+    $indiciaUserIdValues = $account->get('field_indicia_user_id')->getValue();
+    $indiciaUserId = $indiciaUserIdValues[0]['value'] ?? NULL;
+    if (!empty($indiciaUserId)) {
       iform_load_helpers(['helper_base']);
       $conn = iform_get_connection_details();
       $readAuth = helper_base::get_read_auth($conn['website_id'], $conn['password']);
       $current = helper_base::get_population_data([
         'table' => 'users_website',
         'extraParams' => $readAuth + [
-          'user_id' => $account->get('field_indicia_user_id')->value,
+          'user_id' => $indiciaUserId,
           'columns' => 'media_licence_id',
         ],
         'caching' => FALSE,
