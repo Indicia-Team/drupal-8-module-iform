@@ -1,0 +1,7 @@
+iform_licences.settings:
+  type: config_object
+  label: 'IForm licences settings'
+  mapping:
+    licences_mode:
+      type: string
+      label: 'Licence mode'

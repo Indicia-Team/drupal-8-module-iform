@@ -5,6 +5,7 @@
  * Licence settings integration for IForm user workflows.
  */
 
+use Drupal\Core\Entity\EntityFormInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\user\UserInterface;
@@ -59,7 +60,7 @@ function iform_licences_iform_settings_form_submit($form, FormStateInterface $fo
  * forms.
  */
 function iform_licences_form_alter(&$form, FormStateInterface $form_state, $form_id) {
-  if ($form_id === 'user_form') {
+  if ($form_id === 'user_form' || $form_id === 'user_register_form') {
     $config = \Drupal::configFactory()->getEditable('iform_licences.settings');
     iform_load_helpers(['helper_base']);
     $conn = iform_get_connection_details();
@@ -73,7 +74,8 @@ function iform_licences_form_alter(&$form, FormStateInterface $form_state, $form
       'media' => [],
     ];
     if (count($licences)) {
-      $indiciaUserId = hostsite_get_user_field('indicia_user_id');
+      $account = iform_licences_get_form_user_account($form_state);
+      $indiciaUserId = $account->get('field_indicia_user_id')->getValue()[0]['value'] ?? NULL;
       $currentLicenceId = NULL;
       $currentMediaLicenceId = NULL;
       if ($indiciaUserId) {
@@ -114,7 +116,7 @@ function iform_licences_form_alter(&$form, FormStateInterface $form_state, $form
         if ($licenceFor !== 'records') {
           $description .= t('If you are happy to select a CC0 or CC BY licence option, that will provide the best chance for your photos to be used in research and conservation.') . ' ';
         }
-        if ($form_id === 'user_profile_form') {
+        if ($form_id === 'user_form') {
           // Extra warning shown when changing existing setting.
           if ($thisLicenceId) {
             $description .= t(
@@ -232,7 +234,8 @@ function iform_licences_user_form_submit($form, FormStateInterface $form_state) 
   iform_load_helpers(['submission_builder', 'data_entry_helper']);
   $conn = iform_get_connection_details(NULL);
   $auth = helper_base::get_read_write_auth($conn['website_id'], $conn['password']);
-  $indiciaUserId = hostsite_get_user_field('indicia_user_id');
+  $account = iform_licences_get_form_user_account($form_state);
+  $indiciaUserId = $account->get('field_indicia_user_id')->getValue()[0]['value'] ?? NULL;
   if ($indiciaUserId) {
     $formValues = $form_state->getValues();
     $current = helper_base::get_population_data([
@@ -280,10 +283,12 @@ function iform_licences_user_form_submit($form, FormStateInterface $form_state) 
     }
     if ($change) {
       $s = submission_builder::build_submission($values, ['model' => 'users_website']);
-      if (!empty($formValues['field_iform_apply_more_permissive_to_existing_records'])) {
+      if (!empty($formValues['field_iform_apply_more_permissive_to_existing_records']) &&
+          $licenceChangeIsMorePermissive['records']) {
         $s['metaFields']['apply_licence_to_existing_records'] = TRUE;
       }
-      if (!empty($formValues['field_iform_apply_more_permissive_to_existing_media'])) {
+      if (!empty($formValues['field_iform_apply_more_permissive_to_existing_media']) &&
+          $licenceChangeIsMorePermissive['media']) {
         $s['metaFields']['apply_licence_to_existing_media'] = TRUE;
       }
       $r = data_entry_helper::forward_post_to('users_website', $s, $auth['write_tokens']);
@@ -296,20 +301,45 @@ function iform_licences_user_form_submit($form, FormStateInterface $form_state) 
 }
 
 /**
+ * Get the user account being edited by the current entity form.
+ *
+ * @param FormStateInterface $form_state
+ *   The form state.
+ *
+ * @return UserInterface
+ *   The user account being edited.
+ */
+function iform_licences_get_form_user_account(FormStateInterface $form_state): UserInterface {
+  $formObject = $form_state->getFormObject();
+  if (!$formObject instanceof EntityFormInterface) {
+    throw new \LogicException('The licence controls require an entity form.');
+  }
+
+  $account = $formObject->getEntity();
+  if (!$account instanceof UserInterface) {
+    throw new \LogicException('The licence controls require a user account form.');
+  }
+
+  return $account;
+}
+
+/**
  * Implements hook_user_login().
  *
  * Adds a message if the user has not configured their licence settings.
  */
 function iform_licences_user_login(UserInterface $account) {
   try {
-    if (!empty($account->get('field_indicia_user_id')->value)) {
+    $indiciaUserIdValues = $account->get('field_indicia_user_id')->getValue();
+    $indiciaUserId = $indiciaUserIdValues[0]['value'] ?? NULL;
+    if (!empty($indiciaUserId)) {
       iform_load_helpers(['helper_base']);
       $conn = iform_get_connection_details();
       $readAuth = helper_base::get_read_auth($conn['website_id'], $conn['password']);
       $current = helper_base::get_population_data([
         'table' => 'users_website',
         'extraParams' => $readAuth + [
-          'user_id' => $account->get('field_indicia_user_id')->value,
+          'user_id' => $indiciaUserId,
           'columns' => 'media_licence_id',
         ],
         'caching' => FALSE,
