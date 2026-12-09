@@ -20,24 +20,6 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Mime\Header\UnstructuredHeader;
 
 /**
- * Check if a field name is a user field.
- *
- * @param string $fieldName
- *   The name of the field to check.
- *
- * @return bool
- *   TRUE if the field is a user field, FALSE otherwise.
- */
-function hostsite_is_user_field($fieldName) {
-  if (in_array($fieldName, ['language', 'id', 'uid', 'name', 'mail', 'user_id', 'user_name', 'email'], TRUE)) {
-    return TRUE;
-  }
-  $fieldName = (substr($fieldName, 0, 6) === 'field_' ? '' : 'field_') . $fieldName;
-  $userFields = \Drupal::service('entity_field.manager')->getFieldDefinitions('user', 'user');
-  return isset($userFields[$fieldName]);
-}
-
-/**
  * Retrieve a user field value.
  *
  * Function that allows Indicia code to hook into the Drupal user fields to
