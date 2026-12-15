@@ -12,3 +12,4 @@ dependencies:
   - jquery_ui_draggable:jquery_ui_draggable
   - drupal:options
   - drupal:path
+  - node_storage_body_field:node_storage_body_field

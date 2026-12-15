@@ -3,6 +3,10 @@
     "description": "IForm module for Drupal integration with Indicia.",
     "type": "drupal-custom-module",
     "repositories": [
+        {
+            "type": "composer",
+            "url": "https://packages.drupal.org/8"
+        },
 		{
             "type": "vcs",
             "url": "git@github.com:Indicia-Team/client_helpers.git"
@@ -17,11 +21,22 @@
         "indicia/client_helpers": "^9",
         "indicia/media": "^9",
         "drupal/jquery_ui": "^1.7",
-        "drupal/jquery_ui_tabs": "^2.1"
+        "drupal/jquery_ui_tabs": "^2.1",
+        "drupal/jquery_ui_draggable": "^2.1",
+        "composer/installers": "^2.4"
     },
     "extra": {
         "installer-paths": {
+            "web/core": ["type:drupal-core"],
+            "web/modules/contrib/{$name}": ["type:drupal-module"],
             "web/modules/custom/iform/{$name}": ["type:drupal-custom-module"]
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "composer/installers": true,
+            "drupal/core-composer-scaffold": true,
+            "symfony/runtime": true
         }
     }
 }

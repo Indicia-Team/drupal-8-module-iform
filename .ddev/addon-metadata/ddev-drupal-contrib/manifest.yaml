@@ -1,8 +1,9 @@
 name: ddev-drupal-contrib
 repository: ddev/ddev-drupal-contrib
-version: 1.0.0-rc23
-install_date: "2025-01-15T12:24:04Z"
+version: 1.2.2
+install_date: "2026-12-15T15:26:53Z"
 project_files:
+    - commands/host/core-version
     - commands/web/eslint
     - commands/web/expand-composer-json
     - commands/web/nightwatch
