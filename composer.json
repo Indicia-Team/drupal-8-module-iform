@@ -23,7 +23,8 @@
         "drupal/jquery_ui": "^1.7",
         "drupal/jquery_ui_tabs": "^2.1",
         "drupal/jquery_ui_draggable": "^2.1",
-        "composer/installers": "^2.4"
+        "composer/installers": "^2.4",
+        "drupal/backport_node_storage_body_field": "^1 || ^2"
     },
     "extra": {
         "installer-paths": {
